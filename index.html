@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rümeysa Akçay için</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at center,#4a1530 0%,#1e0714 70%,#10040a 100%);font-family:'Cormorant Garamond',serif;color:#4a2a2a;overflow:hidden}
+body.open{overflow-y:auto}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:1}
+#flowers{z-index:1}
+#petals{z-index:3}
+.stage{position:relative;z-index:2;min-height:100%;display:flex;align-items:center;justify-content:center;padding:30px 16px}
+.card{width:min(560px,100%);text-align:center;background:linear-gradient(145deg,#fff8ef,#f7e6d3);border-radius:10px;padding:48px 34px;box-shadow:0 0 60px rgba(255,150,180,.35),0 20px 60px rgba(0,0,0,.6);border:1px solid #e9c9a8;position:relative;animation:rise 1.6s ease both}
+.card::before{content:"";position:absolute;inset:10px;border:1px solid #d9a9a0;border-radius:6px;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.95)}to{opacity:1;transform:none}}
+.small{letter-spacing:.35em;text-transform:uppercase;font-size:.8rem;color:#a0566a}
+h1{font-family:'Great Vibes',cursive;font-size:clamp(2.6rem,9vw,4rem);color:#b0305a;margin:10px 0;font-weight:400;text-shadow:0 2px 10px rgba(176,48,90,.25)}
+.line{height:1px;margin:18px auto;width:60%;background:linear-gradient(90deg,transparent,#c9788f,transparent)}
+.btn{margin-top:22px;font:600 1.15rem 'Cormorant Garamond',serif;padding:13px 34px;border-radius:40px;border:none;cursor:pointer;color:#fff;background:linear-gradient(135deg,#d6416f,#a3214f);box-shadow:0 6px 20px rgba(214,65,111,.5);transition:.3s;animation:pulse 2s infinite}
+.btn:hover{transform:scale(1.07)}
+@keyframes pulse{50%{box-shadow:0 6px 34px rgba(214,65,111,.9)}}
+#letter{display:none;text-align:left;font-size:1.25rem;line-height:1.75}
+#letter p{opacity:0;transform:translateY(12px);animation:fade 1s ease forwards;margin-bottom:14px}
+#letter .sign{font-family:'Great Vibes',cursive;font-size:2rem;color:#b0305a;text-align:right}
+@keyframes fade{to{opacity:1;transform:none}}
+.dear{font-family:'Great Vibes',cursive;font-size:2.2rem;color:#b0305a}
+</style>
+</head>
+<body>
+<canvas id="flowers"></canvas>
+<canvas id="petals"></canvas>
+<div class="stage">
+  <div class="card">
+    <div id="invite">
+      <div class="small">Özel Davetiye</div>
+      <div class="line"></div>
+      <h1>Rümeysa Akçay</h1>
+      <div class="line"></div>
+      <p style="font-size:1.3rem;font-style:italic">Kalbimden sana küçük bir mektup var…</p>
+      <button class="btn" id="openBtn">💌 Mektubu Aç</button>
+    </div>
+    <div id="letter">
+      <div class="dear">Sevgili Rümeysa,</div>
+      <p>Seni üzdüğüm için içtenlikle özür dilerim. Söylediklerim ve yaptıklarım kalbini kırdıysa, bunun ne kadar ağır olduğunu anlıyorum.</p>
+      <p>Senin gibi kıymetli birini incitmek, en çok beni yaktı. Hatamı kabul ediyorum ve bir daha aynı şeyi yaşatmamak için elimden geleni yapacağım.</p>
+      <p>Bana bir şans daha verirsen, seni gülümsetmek için her gün çabalayacağım. Çünkü senin gülüşün, benim en güzel çiçeğim.</p>
+      <p>Beni affedersen çok mutlu olurum. 🌹</p>
+      <p class="sign">Özür dileyen,<br>Hamza Uçar</p>
+    </div>
+  </div>
+</div>
+<script>
+const fc=document.getElementById('flowers'),fx=fc.getContext('2d');
+const pc=document.getElementById('petals'),px=pc.getContext('2d');
+let W,H;function rs(){W=fc.width=pc.width=innerWidth;H=fc.height=pc.height=innerHeight}rs();addEventListener('resize',rs);
+const cols=[['#ff7aa8','#ffd1e0'],['#ff5c8a','#ffc2d4'],['#ffb347','#fff0b3'],['#c77dff','#ecd4ff'],['#ff4d6d','#ffb3c1'],['#fff','#ffe5ee']];
+let plants=[];
+function flower(x,y,r,c,rot,t){
+  fx.save();fx.translate(x,y);fx.rotate(rot);fx.scale(t,t);
+  const n=8;
+  for(let i=0;i<n;i++){fx.save();fx.rotate(i*Math.PI*2/n);
+    const g=fx.createRadialGradient(0,-r*.6,1,0,-r*.6,r);g.addColorStop(0,c[1]);g.addColorStop(1,c[0]);
+    fx.fillStyle=g;fx.beginPath();fx.ellipse(0,-r*.6,r*.35,r*.6,0,0,7);fx.fill();fx.restore();}
+  fx.fillStyle='#ffd23f';fx.beginPath();fx.arc(0,0,r*.25,0,7);fx.fill();
+  fx.fillStyle='#d98a00';for(let i=0;i<6;i++){fx.beginPath();fx.arc(Math.cos(i)*r*.12,Math.sin(i)*r*.12,r*.03,0,7);fx.fill()}
+  fx.restore();
+}
+function makePlant(side){
+  let x,y,ang;
+  if(side==0){x=Math.random()*W;y=H+5;ang=-Math.PI/2}
+  else if(side==1){x=-5;y=H*(.2+Math.random()*.8);ang=-Math.PI/4*Math.random()*.6}
+  else if(side==2){x=W+5;y=H*(.2+Math.random()*.8);ang=-Math.PI+Math.PI/5*Math.random()}
+  else{x=Math.random()<.5?0:W;y=H*Math.random();ang=x?-Math.PI:0}
+  return{x,y,ang,len:0,max:120+Math.random()*(H*.4),pts:[],sp:1.4+Math.random(),wob:Math.random()*10,bloom:0,c:cols[Math.random()*cols.length|0],r:16+Math.random()*18,done:false,buds:[]};
+}
+for(let i=0;i<34;i++)setTimeout(()=>plants.push(makePlant(i%4)),i*220);
+function frame(){
+  fx.clearRect(0,0,W,H);
+  for(const p of plants){
+    if(p.len<p.max){
+      p.wob+=.08;p.ang+=Math.sin(p.wob)*.05;
+      p.x+=Math.cos(p.ang)*p.sp;p.y+=Math.sin(p.ang)*p.sp;p.len+=p.sp;
+      p.pts.push([p.x,p.y]);
+      if(p.pts.length%22==0)p.buds.push({x:p.x,y:p.y,t:0,rot:Math.random()*6,c:cols[Math.random()*cols.length|0],r:p.r*.55,s:p.pts.length%44?1:-1});
+    } else if(p.bloom<1)p.bloom+=.012;
+    fx.strokeStyle='#2f8f4e';fx.lineWidth=3;fx.lineCap='round';fx.beginPath();
+    p.pts.forEach((q,i)=>i?fx.lineTo(q[0],q[1]):fx.moveTo(q[0],q[1]));fx.stroke();
+    for(const b of p.buds){
+      if(b.t<1)b.t+=.015;
+      fx.fillStyle='#3da35d';fx.beginPath();fx.ellipse(b.x+b.s*8,b.y,9*b.t,4*b.t,b.s*.6,0,7);fx.fill();
+      flower(b.x+b.s*3,b.y,b.r,b.c,b.rot,b.t);
+    }
+    if(p.pts.length&&p.len>=p.max){const e=p.pts[p.pts.length-1];
+      flower(e[0],e[1],p.r,p.c,p.wob,p.bloom)}
+  }
+  px.clearRect(0,0,W,H);
+  for(const q of petals){
+    q.y+=q.v;q.x+=Math.sin(q.y/40+q.o)*.8;q.a+=q.s;
+    if(q.y>H+20){q.y=-20;q.x=Math.random()*W}
+    px.save();px.translate(q.x,q.y);px.rotate(q.a);px.fillStyle=q.c;px.globalAlpha=.8;
+    px.beginPath();px.ellipse(0,0,q.z,q.z/2,0,0,7);px.fill();px.restore();
+  }
+  requestAnimationFrame(frame);
+}
+const petals=Array.from({length:40},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:.6+Math.random()*1.2,o:Math.random()*6,a:0,s:(Math.random()-.5)*.05,z:5+Math.random()*6,c:['#ffb3c9','#ff8fb0','#ffd6e2'][Math.random()*3|0]}));
+frame();
+document.getElementById('openBtn').onclick=()=>{
+  document.getElementById('invite').style.display='none';
+  const l=document.getElementById('letter');l.style.display='block';
+  document.body.classList.add('open');
+  l.querySelectorAll('p').forEach((p,i)=>p.style.animationDelay=(.4+i*1.1)+'s');
+  for(let i=0;i<30;i++)setTimeout(()=>plants.push(makePlant(i%4)),i*60);
+};
+</script>
+</body>
+</html>
