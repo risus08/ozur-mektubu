@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -91,6 +91,45 @@ body{background:radial-gradient(ellipse at 50% 40%,#5a1a3a 0%,#2a0a1d 60%,#12040
   </div>
 </div>
 <canvas id="petals"></canvas>
+<canvas id="model"></canvas>
+<style>
+#model{position:fixed;left:50%;top:13vh;width:min(620px,110vw);height:57vh;transform:translateX(-50%);z-index:2;opacity:0;transition:opacity 1.6s;touch-action:pan-y}
+#model.on{opacity:1}
+.bouquet-wrap.hide{opacity:0;transition:opacity 1.2s}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+try{
+const cv=document.getElementById('model');
+const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;r.outputColorSpace=THREE.SRGBColorSpace;
+const sc=new THREE.Scene();
+sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(32,1,.1,50);cam.position.set(0,.3,5.2);
+const k=new THREE.DirectionalLight(0xffd6e6,2.2);k.position.set(3,4,4);sc.add(k);
+const rim=new THREE.PointLight(0xff7aa8,30,12);rim.position.set(-3,2,-2);sc.add(rim);
+const ctl=new OrbitControls(cam,cv);ctl.enableZoom=false;ctl.enablePan=false;ctl.enableDamping=true;ctl.minPolarAngle=1.2;ctl.maxPolarAngle=1.7;
+const grp=new THREE.Group();sc.add(grp);
+function size(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}size();addEventListener('resize',size);
+new GLTFLoader().load('models/vase.glb',g=>{
+ const rm=[];g.scene.traverse(o=>{if(o.name==='Flowers1'||o.name==='GlassAlpha')rm.push(o)});rm.forEach(o=>o.removeFromParent());
+ const b=new THREE.Box3().setFromObject(g.scene),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
+ const f=3.2/s.y;g.scene.position.sub(c);const w=new THREE.Group();w.add(g.scene);w.scale.setScalar(f);grp.add(w);
+ ctl.target.set(0,.1,0);
+ cv.classList.add('on');document.querySelector('.bouquet-wrap').classList.add('hide');
+ const t0=performance.now();
+ (function loop(){const t=(performance.now()-t0)/1000;
+  const e=Math.min(1,t/3);const ease=1-Math.pow(1-e,3);
+  grp.scale.setScalar(.2+.8*ease);grp.position.y=-1.2*(1-ease);
+  grp.rotation.y=(1-ease)*Math.PI*1.5+Math.sin(t*.5)*.35*ease;
+  ctl.update();r.render(sc,cam);requestAnimationFrame(loop)})();
+});
+}catch(e){console.warn('3D yok, SVG buket gösteriliyor',e)}
+</script>
 
 <script>
 const svg=document.getElementById('bq');
@@ -166,3 +205,4 @@ px.save();px.translate(q.x,q.y);px.rotate(q.a);px.fillStyle=q.c;px.globalAlpha=.
 </script>
 </body>
 </html>
+
