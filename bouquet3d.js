@@ -19,6 +19,7 @@ const B=new THREE.Vector3(0,-1.7,0),C=new THREE.Vector3(0,.35,0),UP=new THREE.Ve
 const mats={};
 function mat(key,extra){return mats[key]||(mats[key]=new THREE.MeshPhysicalMaterial(Object.assign({vertexColors:true,side:THREE.DoubleSide,roughness:.55,sheen:1,sheenRoughness:.45,emissive:0x330a14,emissiveIntensity:.35},extra)))}
 const col=(h)=>new THREE.Color(h);
+function fix(g){const a=g.attributes.position.array;for(let i=0;i<a.length;i++)if(!isFinite(a[i]))a[i]=0;g.computeBoundingSphere();return g}
 
 function petalGeo(w,h,c,tipLight){
  const g=new THREE.PlaneGeometry(w,h,14,12);g.translate(0,h/2,0);
@@ -28,7 +29,7 @@ function petalGeo(w,h,c,tipLight){
   const z=-(x*x)/w*1.3+h*.5*Math.pow(t,3.2)+(y<h*.05?0:0);
   p.setXYZ(i,x,y+(Math.abs(x)/w)*h*.06*t,z);
   const s=Math.min(1,t*1.6);const cc=dark.clone().lerp(c,s).lerp(lite,Math.pow(t,3)*.9);cs.push(cc.r,cc.g,cc.b)}
- g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.computeVertexNormals();return g}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.computeVertexNormals();return fix(g)}
 
 function makeRose(hex,R){
  const c=col(hex),g=new THREE.Group();const m=mat('rose'+hex,{sheenColor:c.clone().lerp(new THREE.Color(0xffffff),.5)});
@@ -48,12 +49,12 @@ function leafGeo(w,len,tone){
   const wp=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(t,.75))),.8);x*=wp;
   const z=Math.abs(x)*.7-len*.18*t*t;p.setXYZ(i,x,y,z);
   const cc=a.clone().lerp(b,t*.8+(Math.abs(x)/w)*.6);cs.push(cc.r,cc.g,cc.b)}
- g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.computeVertexNormals();return g}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.computeVertexNormals();return fix(g)}
 const leafMat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.55});
 const stemMat=new THREE.MeshStandardMaterial({color:0x2f8a4a,roughness:.6});
 
 function stemTo(p,rad){const mid=B.clone().lerp(p,.55).add(new THREE.Vector3(p.x*.05+.01,0,p.z*.05+.012));const cu=new THREE.CatmullRomCurve3([B.clone(),mid,p.clone()]);
- const m=new THREE.Mesh(new THREE.TubeGeometry(cu,20,rad,6),stemMat);m.position.copy(B).negate();return m}
+ const m=new THREE.Mesh(fix(new THREE.TubeGeometry(cu,20,rad,6)),stemMat);m.position.copy(B).negate();return m}
 function orient(o,dir){o.quaternion.setFromUnitVectors(UP,dir.clone().normalize())}
 
 const root=new THREE.Group();sc.add(root);
