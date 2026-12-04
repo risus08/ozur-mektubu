@@ -174,6 +174,60 @@ const petals=Array.from({length:45},()=>({x:Math.random()*innerWidth,y:Math.rand
 (function f(){px.clearRect(0,0,W,H);for(const q of petals){q.y+=q.v;q.x+=Math.sin(q.y/40+q.o)*.8;q.a+=q.s;if(q.y>H+20){q.y=-20;q.x=Math.random()*W}
 px.save();px.translate(q.x,q.y);px.rotate(q.a);px.fillStyle=q.c;px.globalAlpha=.75;px.beginPath();px.ellipse(0,0,q.z,q.z/2,0,0,7);px.fill();px.restore()}requestAnimationFrame(f)})();
 </script>
+<button id="drumBtn" style="position:fixed;right:14px;bottom:14px;z-index:8;border:none;border-radius:30px;padding:11px 20px;font:600 1.05rem 'Cormorant Garamond',serif;color:#fff;background:linear-gradient(135deg,#f5a623,#d9531e);box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer">🥁 Davulcuyu Çağır</button>
+<div id="drummer" style="position:fixed;left:0;bottom:0;width:min(250px,48vw);z-index:7;transform:translateX(-110%);transition:transform .9s cubic-bezier(.2,1.2,.3,1);pointer-events:none">
+ <div id="bubble" style="position:absolute;left:55%;top:-6px;background:#fff;color:#4a2a2a;border-radius:14px;padding:6px 10px;font-size:.95rem;font-style:italic;width:max-content;max-width:60vw;opacity:0;transition:opacity .5s .8s;box-shadow:0 4px 12px rgba(0,0,0,.4)">Dip boyam geldi ama ritim tam! 🥁</div>
+ <svg viewBox="0 0 240 300" style="width:100%;display:block;margin-top:28px">
+  <defs>
+   <linearGradient id="hairg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2416"/><stop offset=".22" stop-color="#4a2e1c"/><stop offset=".34" stop-color="#e9c46a"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>
+   <radialGradient id="drumg" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff6e0"/><stop offset="1" stop-color="#e8cfa0"/></radialGradient>
+  </defs>
+  <path d="M62 95 C40 150,48 215,72 235 L170 235 C195 215,200 150,178 95Z" fill="url(#hairg)"/>
+  <rect x="88" y="160" width="64" height="70" rx="14" fill="#e0556f"/>
+  <rect x="104" y="135" width="32" height="30" rx="10" fill="#f2c4a0"/>
+  <ellipse cx="120" cy="105" rx="46" ry="52" fill="#f6cfae"/>
+  <path d="M72 100 C70 48,170 48,168 100 C158 78,140 68,120 66 C100 68,82 78,72 100Z" fill="url(#hairg)"/>
+  <path d="M112 62 L120 76 L128 62" fill="none" stroke="#2e1a10" stroke-width="3" stroke-linecap="round"/>
+  <path d="M82 80 C100 66,140 66,158 80" fill="none" stroke="#3b2416" stroke-width="4" opacity=".75" stroke-linecap="round"/>
+  <ellipse cx="102" cy="108" rx="5" ry="6.5" fill="#2b1a12"/><ellipse cx="138" cy="108" rx="5" ry="6.5" fill="#2b1a12"/>
+  <circle cx="104" cy="106" r="1.8" fill="#fff"/><circle cx="140" cy="106" r="1.8" fill="#fff"/>
+  <path d="M95 96 Q102 91 109 95M131 95 Q138 91 145 96" fill="none" stroke="#7a4a20" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="88" cy="124" rx="9" ry="5" fill="#ff8da8" opacity=".5"/><ellipse cx="152" cy="124" rx="9" ry="5" fill="#ff8da8" opacity=".5"/>
+  <path d="M104 128 Q120 146 136 128 Q120 136 104 128Z" fill="#c4163f" stroke="#8a0f2c" stroke-width="1.5"/>
+  <circle cx="75" cy="112" r="5" fill="#ffd54a"/><circle cx="165" cy="112" r="5" fill="#ffd54a"/>
+  <g id="armL" style="transform-origin:96px 175px"><path d="M96 175 L66 215" stroke="#f2c4a0" stroke-width="14" stroke-linecap="round"/><path d="M66 215 L40 190" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="190" r="5" fill="#8a5a2b"/></g>
+  <g id="armR" style="transform-origin:144px 175px"><path d="M144 175 L174 215" stroke="#f2c4a0" stroke-width="14" stroke-linecap="round"/><path d="M174 215 L200 190" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="200" cy="190" r="5" fill="#8a5a2b"/></g>
+  <path d="M96 170 L100 232 M144 170 L140 232" stroke="#6b3a1e" stroke-width="6" opacity=".9"/>
+  <ellipse cx="120" cy="238" rx="68" ry="18" fill="url(#drumg)" stroke="#a8772f" stroke-width="3"/>
+  <path d="M52 238 L52 282 Q120 308 188 282 L188 238 Q120 262 52 238Z" fill="#c0392b" stroke="#7a1f14" stroke-width="3"/>
+  <path d="M70 252 L86 292 M100 258 L112 300 M130 258 L128 300 M160 252 L148 296 M184 246 L170 288" stroke="#f3d9a0" stroke-width="3"/>
+ </svg>
+</div>
+<style>
+#drummer.on{transform:none}
+#drummer.on #bubble{opacity:1}
+#drummer.on #armL{animation:hitL .54s infinite}
+#drummer.on #armR{animation:hitR .54s infinite}
+#drummer.on svg{animation:bounce .27s infinite}
+@keyframes hitL{0%,100%{transform:rotate(-28deg)}25%{transform:rotate(18deg)}}
+@keyframes hitR{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-28deg)}75%{transform:rotate(18deg)}}
+@keyframes bounce{50%{transform:translateY(4px)}}
+</style>
+<script>
+(function(){
+ const btn=document.getElementById('drumBtn'),dr=document.getElementById('drummer');
+ let ac=null,timer=null,step=0,playing=false;
+ function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)}
+ function snare(t){const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1500;const g=ac.createGain();g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);n.connect(f).connect(g).connect(ac.destination);n.start(t)}
+ function tom(t,fr){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*.6,t+.18);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.25)}
+ const pat=['k','h','s','h','k','k','s','t'];
+ function tick(){const t=ac.currentTime+.02,p=pat[step%8];if(p=='k')kick(t);else if(p=='s')snare(t);else if(p=='t'){tom(t,200);}else tom(t,320);step++}
+ btn.onclick=()=>{
+  if(!playing){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();playing=true;step=0;dr.classList.add('on');timer=setInterval(tick,270);btn.textContent='⏹ Davulcuyu Sustur'}
+  else{playing=false;clearInterval(timer);dr.classList.remove('on');btn.textContent='🥁 Davulcuyu Çağır'}
+ };
+})();
+</script>
 </body>
 </html>
 
